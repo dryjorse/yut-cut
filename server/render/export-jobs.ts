@@ -91,7 +91,14 @@ export async function startExport(
 
   let plan;
   try {
-    plan = buildRenderPlan({ project, media, textImages, width, height });
+    plan = buildRenderPlan({
+      project,
+      media,
+      textImages,
+      width,
+      height,
+      fps: request.fps,
+    });
   } catch (error) {
     await rm(dir, { recursive: true, force: true });
     throw new ClipError(
@@ -132,11 +139,11 @@ export async function startExport(
     "-preset",
     "veryfast",
     "-crf",
-    "20",
+    "17",
     "-pix_fmt",
     "yuv420p",
     "-r",
-    "30",
+    String(request.fps),
     "-c:a",
     "aac",
     "-b:a",

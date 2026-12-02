@@ -1,9 +1,11 @@
 import { CircleCheck, Download, Film, X } from "lucide-react";
 import { useRef, useState } from "react";
 import {
+  EXPORT_FPS,
   EXPORT_RESOLUTIONS,
   exportFileUrl,
   isApiError,
+  type ExportFps,
   type ExportResolution,
 } from "@/shared/api";
 import { projectDuration } from "@/shared/editor/layout";
@@ -54,6 +56,7 @@ export function ExportButton() {
 function ExportPanel({ onClose }: { onClose: () => void }) {
   const project = useEditorStore((s) => s.project);
   const [resolution, setResolution] = useState<ExportResolution>(1080);
+  const [fps, setFps] = useState<ExportFps>(60);
   const [jobId, setJobId] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [prepareError, setPrepareError] = useState<string | null>(null);
@@ -81,6 +84,7 @@ function ExportPanel({ onClose }: { onClose: () => void }) {
       const created = await start.mutateAsync({
         projectId: current.id,
         resolution,
+        fps,
         texts,
       });
       setJobId(created.id);
@@ -99,7 +103,7 @@ function ExportPanel({ onClose }: { onClose: () => void }) {
         <div>
           <h2 className="text-base font-semibold">Экспорт видео</h2>
           <p className="text-2xs text-fg-muted">
-            MP4 · H.264 + AAC · 30 к/с · {formatTime(duration)}
+            MP4 · H.264 + AAC · {fps} к/с · {formatTime(duration)}
           </p>
         </div>
         <Button
@@ -124,7 +128,21 @@ function ExportPanel({ onClose }: { onClose: () => void }) {
             disabled: running,
           };
         })}
-        onChange={(v) => setResolution(Number(v) === 720 ? 720 : 1080)}
+        onChange={(v) =>
+          setResolution(EXPORT_RESOLUTIONS.find((r) => String(r) === v) ?? 1080)
+        }
+      />
+
+      <Segmented
+        name="export-fps"
+        label="Частота кадров"
+        value={String(fps)}
+        options={EXPORT_FPS.map((value) => ({
+          value: String(value),
+          label: `${value} к/с`,
+          disabled: running,
+        }))}
+        onChange={(v) => setFps(EXPORT_FPS.find((f) => String(f) === v) ?? 60)}
       />
 
       {(prepareError || data?.status === "error") && (

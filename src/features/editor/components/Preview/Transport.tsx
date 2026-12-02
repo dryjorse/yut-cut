@@ -1,4 +1,6 @@
 import {
+  Maximize,
+  Minimize,
   Pause,
   Play,
   SkipBack,
@@ -11,6 +13,7 @@ import { formatTime } from "@/shared/lib/time";
 import { Button } from "@/shared/ui";
 import { editorActions } from "../../model/actions";
 import { getEditor, useEditorStore } from "../../model/editor-store";
+import { togglePreviewFullscreen } from "../../model/preview-fullscreen";
 
 export function Transport() {
   const playing = useEditorStore((s) => s.playing);
@@ -70,7 +73,18 @@ export function Transport() {
       >
         <SkipForward className="size-4" aria-hidden />
       </Button>
-      <span className="ms-auto w-28" aria-hidden />
+      <span className="ms-auto flex w-28 justify-end">
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Во весь экран (F)"
+          title="Во весь экран (F)"
+          onClick={togglePreviewFullscreen}
+        >
+          <Maximize className="size-4 fullscreen:hidden" aria-hidden />
+          <Minimize className="hidden size-4 fullscreen:block" aria-hidden />
+        </Button>
+      </span>
     </div>
   );
 }

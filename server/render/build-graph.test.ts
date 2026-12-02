@@ -50,6 +50,21 @@ describe("buildRenderPlan", () => {
     height: 1080,
   });
 
+  it("частота кадров входов и фона берётся из запроса", () => {
+    const sixty = buildRenderPlan({
+      project,
+      media: files,
+      textImages: new Map([["t", "t.png"]]),
+      width: 1920,
+      height: 1080,
+      fps: 60,
+    });
+    expect(sixty.inputArgs.join(" ")).toContain("-framerate 60");
+    expect(sixty.filter).toContain("fps=60");
+    expect(sixty.filter).toContain("r=60");
+    expect(plan.filter).toContain("fps=30");
+  });
+
   it("длительность — конец последнего клипа с учётом перехода", () => {
     expect(plan.duration).toBe(8);
   });

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { frameSize } from "@/shared/editor/project";
 import { PreviewEngine } from "../../engine/preview-engine";
 import { useEditorStore } from "../../model/editor-store";
+import { registerPreviewRoot } from "../../model/preview-fullscreen";
 import { TransformOverlay } from "./TransformOverlay";
 import { Transport } from "./Transport";
 
@@ -14,6 +15,11 @@ export function Preview() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<PreviewEngine | null>(null);
   const sizeRef = useRef({ width, height });
+  const rootRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (rootRef.current) return registerPreviewRoot(rootRef.current);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -34,6 +40,7 @@ export function Preview() {
 
   return (
     <section
+      ref={rootRef}
       aria-label="Превью"
       className="flex min-h-0 min-w-0 flex-1 flex-col bg-canvas"
     >

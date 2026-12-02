@@ -8,7 +8,9 @@ import {
   deleteClip,
   deleteSide,
   mainInsertIndex,
+  maxClipDuration,
   normalize,
+  setClipDuration,
   splitClip,
   trimClip,
 } from "./timeline-ops";
@@ -163,6 +165,38 @@ describe("обрезка", () => {
     const back = trimClip(p, "m", "start", -5, { duration: 60 });
     const m = byId(back, "m") as { in: number; start: number };
     expect([m.start, m.in]).toEqual([0, 0]);
+  });
+});
+
+describe("точная длительность клипа", () => {
+  const p = normalize(
+    testProject([
+      media("a", "main", 0, 5, { in: 2 }),
+      media("b", "main", 5, 3),
+      media("m", "au", 1, 4),
+      media("n", "au", 7, 2),
+    ]),
+  );
+  const source = { duration: 10 };
+
+  it("укорачивает клип с конца и сдвигает следующие", () => {
+    const next = setClipDuration(p, "a", 3, source);
+    expect(byId(next, "a").duration).toBe(3);
+    expect(starts(next)).toEqual(["a@0", "b@3"]);
+  });
+
+  it("не больше остатка исходника и не меньше минимума", () => {
+    expect(byId(setClipDuration(p, "a", 100, source), "a").duration).toBe(8);
+    expect(byId(setClipDuration(p, "a", 0, source), "a").duration).toBe(0.1);
+  });
+
+  it("на свободной дорожке не заходит на соседний клип", () => {
+    expect(byId(setClipDuration(p, "m", 100, source), "m").duration).toBe(6);
+  });
+
+  it("считает максимум по исходнику с учётом точки входа", () => {
+    expect(maxClipDuration(byId(p, "a"), source)).toBe(8);
+    expect(maxClipDuration(byId(p, "a"), undefined)).toBe(Infinity);
   });
 });
 

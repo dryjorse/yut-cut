@@ -1,11 +1,15 @@
 import { z } from "zod";
 
-export const EXPORT_RESOLUTIONS = [1080, 720] as const;
+export const EXPORT_RESOLUTIONS = [1440, 1080, 720] as const;
 export type ExportResolution = (typeof EXPORT_RESOLUTIONS)[number];
+
+export const EXPORT_FPS = [60, 30] as const;
+export type ExportFps = (typeof EXPORT_FPS)[number];
 
 export const createExportSchema = z.object({
   projectId: z.string(),
   resolution: z.literal(EXPORT_RESOLUTIONS),
+  fps: z.literal(EXPORT_FPS).default(30),
   /** clipId → PNG кадра с текстом (data:image/png;base64,…), нарисованный превью. */
   texts: z.record(z.string(), z.string()),
 });

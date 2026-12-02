@@ -12,7 +12,7 @@ export const MAX_CLIP_SECONDS = 600;
 /** Минимальная длина фрагмента, секунды. */
 export const MIN_CLIP_SECONDS = 0.5;
 
-export const QUALITIES = [1080, 720, 480] as const;
+export const QUALITIES = [2160, 1440, 1080, 720, 480] as const;
 export type Quality = (typeof QUALITIES)[number];
 
 export const CLIP_FORMATS = ["mp4", "mp3"] as const;

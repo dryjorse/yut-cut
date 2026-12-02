@@ -1,6 +1,8 @@
 import { Film, Music } from "lucide-react";
 import { OUTPUT_OPTIONS, type OutputOption } from "../../lib/output-options";
 
+const HEAVY_QUALITY = 1080;
+
 export interface FormatPickerProps {
   value: OutputOption;
   onChange: (value: OutputOption) => void;
@@ -17,12 +19,18 @@ export function FormatPicker({
   onChange,
   maxHeight,
 }: FormatPickerProps) {
+  const heavy = OUTPUT_OPTIONS.some(
+    (option) =>
+      option.value === value &&
+      option.format === "mp4" &&
+      option.quality > HEAVY_QUALITY,
+  );
   return (
     <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 text-2xs font-medium text-fg-muted">
         Формат и качество
       </legend>
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-3 gap-1.5">
         {OUTPUT_OPTIONS.map((option) => {
           const unavailable =
             option.format === "mp4" &&
@@ -53,6 +61,12 @@ export function FormatPicker({
           );
         })}
       </div>
+      {heavy && (
+        <p className="text-2xs text-fg-muted">
+          Качество выше 1080p обрабатывается заметно дольше: фрагмент
+          перекодируется без потери качества, а файл получается крупнее.
+        </p>
+      )}
     </fieldset>
   );
 }

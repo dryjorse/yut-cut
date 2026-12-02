@@ -7,7 +7,7 @@ import {
   Scissors,
   Trash2,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   maxTransitionDuration,
   mainTrack,
@@ -32,7 +32,11 @@ import {
 } from "@/shared/editor/project";
 import { formatTime } from "@/shared/lib/time";
 import { Button, Field, Segmented, Slider, TextInput } from "@/shared/ui";
-import { mapClip } from "../../lib/timeline-ops";
+import {
+  mapClip,
+  maxClipDuration,
+  setClipDuration,
+} from "../../lib/timeline-ops";
 import { editorActions } from "../../model/actions";
 import {
   getEditor,
@@ -42,6 +46,16 @@ import {
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 const sec = (v: number) => `${v.toFixed(1).replace(".", ",")} с`;
+const DURATION_STEP = 0.1;
+const DURATION_STEP_LARGE = 1;
+
+const formatSeconds = (v: number) =>
+  String(Math.round(v * 100) / 100).replace(".", ",");
+
+function parseSeconds(text: string): number | null {
+  const value = Number(text.trim().replace(",", "."));
+  return Number.isFinite(value) && value > 0 ? value : null;
+}
 
 /** Правка выделенного клипа; key склеивает движение ползунка в одну запись истории. */
 function updateClip(clipId: string, key: string, update: (clip: Clip) => Clip) {
@@ -161,6 +175,7 @@ function ClipHeader({ clip, title }: { clip: Clip; title: string }) {
           {formatTime(clip.duration)}
         </p>
       </div>
+      <DurationField key={clip.id} clip={clip} />
       <div className="grid grid-cols-2 gap-2">
         <Button
           variant="secondary"
@@ -208,6 +223,72 @@ function ClipHeader({ clip, title }: { clip: Clip; title: string }) {
         </p>
       )}
     </div>
+  );
+}
+
+function DurationField({ clip }: { clip: Clip }) {
+  const media = useEditorStore((s) =>
+    clip.type === "media" ? s.media[clip.mediaId] : undefined,
+  );
+  const [draft, setDraft] = useState<string | null>(null);
+  const max = maxClipDuration(clip, media);
+
+  const apply = (seconds: number, key: string) =>
+    getEditor().commit(
+      (p) => setClipDuration(p, clip.id, seconds, media),
+      `${clip.id}:${key}`,
+    );
+
+  const commitDraft = () => {
+    if (draft === null) return;
+    const value = parseSeconds(draft);
+    setDraft(null);
+    if (value !== null) apply(value, "duration");
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      commitDraft();
+      event.currentTarget.select();
+    } else if (event.key === "Escape") {
+      setDraft(null);
+      event.currentTarget.blur();
+    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      event.preventDefault();
+      const step = event.shiftKey ? DURATION_STEP_LARGE : DURATION_STEP;
+      const sign = event.key === "ArrowUp" ? 1 : -1;
+      setDraft(null);
+      apply(clip.duration + sign * step, "duration-step");
+    }
+  };
+
+  return (
+    <Field
+      label="Длительность клипа"
+      hint={
+        Number.isFinite(max)
+          ? `Не больше ${formatSeconds(max)} с — столько осталось в исходнике`
+          : "Можно растянуть на любую длину"
+      }
+    >
+      {(control) => (
+        <TextInput
+          {...control}
+          inputMode="decimal"
+          autoComplete="off"
+          value={draft ?? formatSeconds(clip.duration)}
+          title="Enter — применить, ↑ / ↓ — шаг 0,1 с (с Shift — 1 с)"
+          className="font-mono"
+          endAdornment={
+            <span className="pe-3 text-control text-fg-muted">с</span>
+          }
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commitDraft}
+          onKeyDown={onKeyDown}
+        />
+      )}
+    </Field>
   );
 }
 

@@ -29,7 +29,7 @@ export const CLIP_TTL_MS = 60 * 60 * 1000;
 /** Сколько живёт кэш метаданных ролика. */
 export const INFO_TTL_MS = 10 * 60 * 1000;
 /** Предел на один запуск yt-dlp. */
-export const YT_DLP_TIMEOUT_MS = 10 * 60 * 1000;
+export const YT_DLP_TIMEOUT_MS = 90 * 60 * 1000;
 
 /** Постоянные данные редактора: медиатека, проекты, экспорты (в .gitignore). */
 export const DATA_DIR = process.env.DATA_DIR ?? join(process.cwd(), "data");

@@ -22,6 +22,11 @@ export interface TimelineClipProps {
   height: number;
 }
 
+const DURATION_BADGE_MIN_WIDTH = 96;
+
+const formatDuration = (seconds: number) =>
+  `${(Math.round(seconds * 10) / 10).toFixed(1).replace(".", ",")} с`;
+
 const ICONS = { video: Video, image: ImageIcon, audio: Music, text: Type };
 
 /** Перетаскивание края: обрезка с прилипанием, одной записью в истории. */
@@ -159,6 +164,12 @@ export function TimelineClip({
         />
         <span className="truncate">{label}</span>
       </div>
+
+      {selected && width >= DURATION_BADGE_MIN_WIDTH && (
+        <span className="pointer-events-none absolute end-2.5 bottom-1 rounded-sm bg-black/70 px-1 font-mono text-2xs text-fg">
+          {formatDuration(clip.duration)}
+        </span>
+      )}
 
       <div
         className="absolute inset-y-0 start-0 w-2 cursor-ew-resize bg-white/0 transition-colors group-hover/clip:bg-white/25"

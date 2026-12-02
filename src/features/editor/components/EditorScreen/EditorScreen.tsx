@@ -6,13 +6,19 @@ import {
   LoaderCircle,
   Upload,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 import { isApiError } from "@/shared/api";
 import { Alert, buttonVariants, Spinner } from "@/shared/ui";
 import { useMediaList, useProject } from "../../api/editor-api";
 import { getEditor, useEditorStore } from "../../model/editor-store";
 import { useAutosave } from "../../model/use-autosave";
+import {
+  INSPECTOR_LIMITS,
+  LIBRARY_LIMITS,
+  TIMELINE_LIMITS,
+  usePanelLayout,
+} from "../../model/panel-layout";
 import { useHotkeys } from "../../model/use-hotkeys";
 import {
   useMediaUploader,
@@ -24,6 +30,7 @@ import { DragGhost } from "../MediaLibrary/DragGhost";
 import { MediaLibrary } from "../MediaLibrary/MediaLibrary";
 import { Preview } from "../Preview/Preview";
 import { Timeline } from "../Timeline";
+import { Splitter } from "./Splitter";
 
 export interface EditorScreenProps {
   projectId: string;
@@ -65,6 +72,12 @@ function Workspace() {
   const fileDrag = useWindowFileDrop(uploader.upload);
   useAutosave();
   useHotkeys();
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const layout = usePanelLayout.getState();
+  const libraryWidth = usePanelLayout((s) => s.libraryWidth);
+  const inspectorWidth = usePanelLayout((s) => s.inspectorWidth);
+  const timelineHeight = usePanelLayout((s) => s.timelineHeight);
 
   useEffect(() => {
     if (media.data) getEditor().setMedia(media.data);
@@ -75,20 +88,59 @@ function Workspace() {
       <div className="grid h-full place-items-center p-8 text-center text-control text-fg-muted lg:hidden">
         Редактор рассчитан на экран шире 1024 px — откройте его на компьютере.
       </div>
-      <div className="relative hidden h-full min-h-0 flex-col max-lg:hidden lg:flex">
+      <div
+        ref={workspaceRef}
+        className="relative hidden h-full min-h-0 flex-col max-lg:hidden lg:flex"
+      >
         <EditorBar />
-        <div className="grid min-h-0 flex-1 grid-cols-12">
-          <div className="col-span-3 flex min-h-0 flex-col 2xl:col-span-2">
+        <div ref={rowRef} className="flex min-h-0 flex-1">
+          <div
+            className="flex min-h-0 shrink-0 flex-col"
+            style={{ inlineSize: libraryWidth, maxInlineSize: "35%" }}
+          >
             <MediaLibrary uploader={uploader} />
           </div>
-          <div className="col-span-6 flex min-h-0 flex-col 2xl:col-span-7">
+          <Splitter
+            label="Ширина медиатеки"
+            orientation="vertical"
+            direction={1}
+            value={libraryWidth}
+            limits={LIBRARY_LIMITS}
+            containerRef={rowRef}
+            onChange={layout.setLibraryWidth}
+          />
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <Preview />
           </div>
-          <div className="col-span-3 flex min-h-0 flex-col">
+          <Splitter
+            label="Ширина панели свойств"
+            orientation="vertical"
+            direction={-1}
+            value={inspectorWidth}
+            limits={INSPECTOR_LIMITS}
+            containerRef={rowRef}
+            onChange={layout.setInspectorWidth}
+          />
+          <div
+            className="flex min-h-0 shrink-0 flex-col"
+            style={{ inlineSize: inspectorWidth, maxInlineSize: "35%" }}
+          >
             <Inspector />
           </div>
         </div>
-        <div className="flex h-80 min-h-0 shrink-0 flex-col">
+        <Splitter
+          label="Высота таймлайна"
+          orientation="horizontal"
+          direction={-1}
+          value={timelineHeight}
+          limits={TIMELINE_LIMITS}
+          containerRef={workspaceRef}
+          onChange={layout.setTimelineHeight}
+        />
+        <div
+          className="flex min-h-0 shrink-0 flex-col"
+          style={{ blockSize: timelineHeight, maxBlockSize: "70%" }}
+        >
           <Timeline />
         </div>
         {fileDrag && (

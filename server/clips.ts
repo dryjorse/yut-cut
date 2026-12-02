@@ -19,17 +19,18 @@ const clips = new Map<string, StoredClip>();
 
 export const getClip = (id: string) => clips.get(id);
 
-/**
- * Видео: сначала H.264 + AAC (родные для MP4), затем любой кодек — при
- * точной нарезке ffmpeg всё равно перекодирует в H.264.
- */
-const videoSelector = (h: number) =>
-  [
-    `bv*[height<=${h}][vcodec^=avc1]+ba[ext=m4a]`,
-    `bv*[height<=${h}]+ba`,
-    `b[height<=${h}]`,
-    "b",
-  ].join("/");
+const AVC_MAX_HEIGHT = 1080;
+
+const REENCODE_ARGS =
+  "-c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -c:a aac -b:a 192k";
+
+const videoSelector = (height: number) => {
+  const anyCodec = [`bv*[height<=${height}]+ba`, `b[height<=${height}]`, "b"];
+  if (height > AVC_MAX_HEIGHT) return anyCodec.join("/");
+  return [`bv*[height<=${height}][vcodec^=avc1]+ba[ext=m4a]`, ...anyCodec].join(
+    "/",
+  );
+};
 
 export async function createClip(
   request: CreateClipRequest & { url: string },
@@ -56,7 +57,14 @@ export async function createClip(
   const formatArgs =
     request.format === "mp3"
       ? ["-f", "ba/b", "-x", "--audio-format", "mp3", "--audio-quality", "0"]
-      : ["-f", videoSelector(request.quality), "--merge-output-format", "mp4"];
+      : [
+          "-f",
+          videoSelector(request.quality),
+          "--merge-output-format",
+          "mp4",
+          "--downloader-args",
+          `ffmpeg_o:${REENCODE_ARGS}`,
+        ];
 
   try {
     await runYtDlp(

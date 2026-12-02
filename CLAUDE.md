@@ -21,6 +21,8 @@
     - `model/editor-store.ts` — zustand: проект, история (undo/redo, склейка правок по ключу),
       выделение, курсор, зум, состояние перетаскивания. `model/timeline-drag.ts` — общий
       drag-and-drop клипов и файлов медиатеки (цель ищется по `data-drop-row` под курсором).
+      `model/panel-layout.ts` — размеры панелей (zustand `persist` в localStorage), их меняют
+      разделители `EditorScreen/Splitter.tsx`; `model/preview-fullscreen.ts` — превью во весь экран (F).
     - `engine/` — превью: `compositor.ts` (кадр на canvas), `preview-engine.ts` (часы, пул
       `<video>`/`<audio>` на клип, Web Audio), `text-render.ts` (текст; он же рисует PNG для экспорта).
   - `shared/editor/` — модель проекта (zod), раскладка магнитной дорожки (`layout.ts`), геометрия

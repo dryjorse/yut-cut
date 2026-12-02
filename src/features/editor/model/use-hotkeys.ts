@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { editorActions } from "./actions";
 import { getEditor } from "./editor-store";
+import { togglePreviewFullscreen } from "./preview-fullscreen";
 
 const TEXT_INPUT =
   "textarea, select, [contenteditable='true'], input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=color])";
@@ -9,7 +10,8 @@ const TEXT_INPUT =
  * Горячие клавиши. По e.code — работают в любой раскладке.
  * Пробел — play, Ctrl+B / S — разрезать, Q / W — удалить слева / справа
  * от курсора, Delete — удалить,
- * Ctrl+Z / Ctrl+Shift+Z — отмена/повтор, ←/→ — кадр (Shift — секунда).
+ * Ctrl+Z / Ctrl+Shift+Z — отмена/повтор, ←/→ — кадр (Shift — секунда),
+ * F — превью во весь экран.
  */
 export function useHotkeys() {
   useEffect(() => {
@@ -54,6 +56,9 @@ export function useHotkeys() {
         event.preventDefault();
         const sign = event.code === "ArrowLeft" ? -1 : 1;
         editorActions.step(sign * (event.shiftKey ? 1 : 1 / 30));
+      } else if (event.code === "KeyF") {
+        event.preventDefault();
+        togglePreviewFullscreen();
       } else if (event.code === "Home") {
         s.setPlayhead(0);
       } else if (event.code === "End") {

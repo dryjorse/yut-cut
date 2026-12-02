@@ -306,6 +306,25 @@ export function trimClip(
   });
 }
 
+export function maxClipDuration(
+  clip: Clip,
+  media: Pick<Media, "duration"> | undefined,
+): number {
+  const inPoint = clip.type === "media" ? clip.in : 0;
+  return sourceLimit(clip, media) - inPoint;
+}
+
+export function setClipDuration(
+  project: Project,
+  clipId: string,
+  duration: number,
+  media: Pick<Media, "duration"> | undefined,
+): Project {
+  const clip = findClip(project, clipId);
+  if (!clip) return project;
+  return trimClip(project, clipId, "end", clip.start + duration, media);
+}
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 

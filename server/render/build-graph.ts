@@ -42,6 +42,7 @@ export interface RenderInput {
   textImages: ReadonlyMap<string, string>;
   width: number;
   height: number;
+  fps?: number;
 }
 
 export interface RenderPlan {
@@ -59,6 +60,7 @@ const even = (value: number) => Math.max(2, Math.round(value / 2) * 2);
 export function buildRenderPlan(input: RenderInput): RenderPlan {
   const project = layoutMain(input.project);
   const { width: W, height: H } = input;
+  const fps = input.fps ?? FPS;
   const total = projectDuration(project);
   if (total <= 0) throw new Error("В проекте нет клипов");
 
@@ -84,7 +86,7 @@ export function buildRenderPlan(input: RenderInput): RenderPlan {
         "-loop",
         "1",
         "-framerate",
-        String(FPS),
+        String(fps),
         "-t",
         t(clip.duration),
         "-i",
@@ -97,7 +99,7 @@ export function buildRenderPlan(input: RenderInput): RenderPlan {
           "-loop",
           "1",
           "-framerate",
-          String(FPS),
+          String(fps),
           "-t",
           t(clip.duration),
           "-i",
@@ -114,7 +116,7 @@ export function buildRenderPlan(input: RenderInput): RenderPlan {
   /** Картинка клипа: масштаб, прозрачность, фейды альфы. Время — от 0. */
   const visualChain = (clip: Clip, label: string): { x: number; y: number } => {
     const index = inputFor(clip);
-    const parts = [`[${index}:v]setpts=PTS-STARTPTS`, `fps=${FPS}`];
+    const parts = [`[${index}:v]setpts=PTS-STARTPTS`, `fps=${fps}`];
     let x = 0;
     let y = 0;
     if (clip.type === "media") {
@@ -140,7 +142,7 @@ export function buildRenderPlan(input: RenderInput): RenderPlan {
   };
 
   filters.push(
-    `color=c=black:s=${W}x${H}:r=${FPS}:d=${t(total)},format=yuv420p,settb=AVTB[base0]`,
+    `color=c=black:s=${W}x${H}:r=${fps}:d=${t(total)},format=yuv420p,settb=AVTB[base0]`,
   );
   let base = "base0";
   let baseIndex = 0;
@@ -155,7 +157,7 @@ export function buildRenderPlan(input: RenderInput): RenderPlan {
     const segments = mainClips.map((clip, i) => {
       const pos = visualChain(clip, `mc${i}`);
       filters.push(
-        `color=c=black:s=${W}x${H}:r=${FPS}:d=${t(clip.duration)}[mb${i}]`,
+        `color=c=black:s=${W}x${H}:r=${fps}:d=${t(clip.duration)}[mb${i}]`,
       );
       filters.push(
         `[mb${i}][mc${i}]overlay=x=${pos.x}:y=${pos.y}:eof_action=pass,format=yuv420p,setsar=1,settb=AVTB[m${i}]`,
