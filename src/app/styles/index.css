@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/*
+ * Дизайн-токены YT Cutter.
+ *
+ * Тёмные поверхности взяты из Binance Trading Arena (canvas / surface / line),
+ * акцент — красный вместо жёлтого Binance.
+ *
+ * Правило проекта (css-first): в разметке только классы от этих токенов,
+ * без arbitrary values. Нужен новый размер или цвет — добавьте токен здесь.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  /* Поверхности */
+  --color-canvas: #0b0e11;
+  --color-surface: #141618;
+  --color-surface-raised: #1e2026;
+  --color-line: #2b3139;
+  --color-line-strong: #3a414b;
+
+  /* Текст */
+  --color-fg: #eaecef;
+  --color-fg-muted: #848e9c;
+  --color-on-brand: #ffffff;
+
+  /* Акцент и статусы */
+  --color-brand: #ff3355;
+  --color-brand-strong: #e62147;
+  --color-brand-soft: rgb(255 51 85 / 12%);
+  --color-ok: #0ecb81;
+  --color-ok-soft: rgb(14 203 129 / 12%);
+  --color-danger: #f6465d;
+  --color-danger-soft: rgb(246 70 93 / 10%);
+
+  /* Клипы таймлайна редактора */
+  --color-clip-video: #26303d;
+  --color-clip-image: #2c2f45;
+  --color-clip-audio: #0f3a31;
+  --color-clip-wave: #2ee6a8;
+  --color-clip-text: #3a2a5e;
+  --color-clip-text-fg: #cdb8ff;
+  --color-transition: #ffb020;
+  --color-snap: #ffd84d;
+
+  /* Типографика сверх шкалы Tailwind */
+  --text-2xs: 0.6875rem; /* 11px — лейблы полей */
+  --text-2xs--line-height: 1.5;
+  --text-control: 0.8125rem; /* 13px — кнопки */
+  --text-control--line-height: 1.5;
+  --text-display: 1.75rem; /* 28px — заголовок */
+  --text-display--line-height: 1.25;
+
+  /* Скругления */
+  --radius-field: 6px;
+  --radius-panel: 12px;
+
+  /* Подложка: шаг сетки и свечение акцента сверху */
+  --spacing-grid: 48px;
+  --color-grid: rgb(43 49 57 / 18%);
+  --color-glow: rgb(255 51 85 / 9%);
+
+  --animate-fade-in: fade-in 200ms ease-out;
+  /* «Готово»: значок выпрыгивает с лёгким перелётом, плашка вспыхивает */
+  --animate-pop: pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  --animate-flash: flash 900ms ease-out;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
+      rotate: -25deg;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: 0deg;
+    }
+  }
+
+  @keyframes flash {
+    from {
+      box-shadow: 0 0 0 0 var(--color-ok);
+      opacity: 0;
+    }
+    20% {
+      opacity: 1;
+    }
+    to {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-fg antialiased;
+    min-block-size: 100dvh;
+  }
+
+  #root {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100dvh;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand;
+  }
+
+  /* Таймкоды не прыгают при смене цифр */
+  .font-mono {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * Полосы прокрутки таймлайна в цветах темы.
+ * scrollbar-color — Chrome 121+, Firefox; Safari оставит системные.
+ */
+@utility scrollbar-timeline {
+  scrollbar-color: var(--color-line-strong) var(--color-surface);
+}
+
+/*
+ * Подложка: сетка, гаснущая к низу, и красное свечение сверху.
+ * mask-image и градиенты — все современные браузеры.
+ */
+@utility bg-backdrop {
+  background-image:
+    radial-gradient(
+      ellipse 60% 40% at 50% 0%,
+      var(--color-glow),
+      transparent 70%
+    ),
+    linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    var(--spacing-grid) var(--spacing-grid),
+    var(--spacing-grid) var(--spacing-grid);
+}

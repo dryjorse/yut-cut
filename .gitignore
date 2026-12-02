@@ -1,0 +1,25 @@
+# deps & build
+node_modules
+dist
+coverage
+*.tsbuildinfo
+
+# вырезанные фрагменты
+.clips
+
+# env
+.env.local
+
+# logs
+*.log
+npm-debug.log*
+
+# editors & OS
+.vscode/*
+.idea
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+
+# данные редактора: медиатека, проекты, экспорты
+data
